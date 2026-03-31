@@ -1,0 +1,41 @@
+Mindful Minutes Guide — Chrome Web Store Listing Draft
+
+Product name:
+Mindful Minutes Guide
+
+Short description (132 chars max):
+Adaptive meditation coach with breathing sessions, ambient soundscapes, focus nudges, and local weekly insights.
+
+Detailed description:
+Mindful Minutes Guide helps you reset your focus and lower stress while you browse.
+
+Core features:
+- Adaptive session recommendations from a quick mood check-in
+- Guided breathing, body scan, loving-kindness, and noting practices
+- Animated breathing visuals with session timer controls
+- Ambient nature loops (rain, ocean, forest)
+- Scene themes (night sky, forest, beach)
+- Habit intelligence with local weekly insights
+- Flow mode with mindful nudges across tabs
+- Optional gentle blocker that prompts 3 mindful breaths on distracting sites
+
+Privacy-first design:
+- No external analytics
+- No ad trackers
+- No personal data sold
+- Session and settings data stored locally in browser storage
+
+Suggested category:
+Productivity
+
+Suggested language:
+English (United States)
+
+Single purpose statement:
+Mindful Minutes Guide provides on-demand mindfulness and breathing support to help users stay calm, focused, and intentional during browsing sessions.
+
+Support URL:
+Add your support page URL here.
+
+Privacy policy URL:
+Host and use store-assets/privacy-policy.html, then place the public URL here.

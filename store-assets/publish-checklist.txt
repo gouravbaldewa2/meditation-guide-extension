@@ -1,0 +1,30 @@
+Mindful Minutes Guide — Publishing Checklist
+
+1) Upload package
+- Zip the extension source files (manifest.json, popup files, background.js, icons/).
+- Exclude unnecessary local/system files.
+
+2) Store listing assets
+- Icon: icons/icon128.png
+- Screenshots (recommended upload):
+  - store-assets/screenshots/screenshot-1-quick-start-1280x800.png
+  - store-assets/screenshots/screenshot-2-session-1280x800.png
+  - store-assets/screenshots/screenshot-3-progress-focus-1280x800.png
+
+3) Optional promotional images
+- store-assets/promo/promo-tile-440x280.png
+- store-assets/promo/marquee-1400x560.png
+
+4) Privacy policy
+- Host store-assets/privacy-policy.html publicly and provide its URL in listing.
+
+5) Privacy practices form (Chrome Web Store)
+- Data collected: No personal data transmitted externally.
+- Data sold: No.
+- Data used for authentication: No.
+- Data used for ads or tracking: No.
+
+6) Final pre-submit checks
+- Verify manifest version and extension version are correct.
+- Verify permissions and host permissions match declared behavior.
+- Test install on a fresh Chrome profile.

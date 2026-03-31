@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mindful Minutes</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="top-header">
+        <div>
+          <h1>🧘 Mindful Minutes</h1>
+          <p class="subtitle">Calm focus in one compact flow.</p>
+        </div>
+        <button id="newTip" class="btn-ghost">💡 Tip</button>
+      </header>
+
+      <section class="panel quick-panel">
+        <div class="panel-head">
+          <h2>Quick Start</h2>
+          <span class="panel-tag">Adaptive</span>
+        </div>
+
+        <div class="inline-grid">
+          <div>
+            <label for="checkInMood">Mood check-in</label>
+            <select id="checkInMood">
+              <option value="stressed">😣 Stressed</option>
+              <option value="scattered">🌀 Scattered</option>
+              <option value="tired">😴 Tired</option>
+              <option value="calm">🙂 Calm</option>
+            </select>
+          </div>
+          <div>
+            <label for="technique">Technique</label>
+            <select id="technique">
+              <option value="breath">🌬️ Mindful Breathing</option>
+              <option value="bodyScan">💆 Body Scan</option>
+              <option value="lovingKindness">❤️ Loving-Kindness</option>
+              <option value="noting">🎯 Noting Thoughts</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="recommendSession" class="btn-coach">✨ Recommend best setup</button>
+        <p id="recommendationText" class="helper-text">
+          Auto-tune technique, ambience, scene, and duration from your check-in.
+        </p>
+
+        <details class="compact-details">
+          <summary>Customize ambience & scene</summary>
+          <div class="details-body">
+            <div class="inline-grid">
+              <div>
+                <label for="ambientMode">Ambient sound</label>
+                <select id="ambientMode">
+                  <option value="rain">🌧️ Rain</option>
+                  <option value="ocean">🌊 Ocean</option>
+                  <option value="forest">🌲 Forest</option>
+                </select>
+              </div>
+              <div>
+                <label for="sceneTheme">Scene theme</label>
+                <select id="sceneTheme">
+                  <option value="night">🌌 Night Sky</option>
+                  <option value="forest">🌲 Forest</option>
+                  <option value="beach">🏖️ Beach</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="ambient-controls">
+              <button id="ambientToggle" class="btn-ambient">▶ Play Ambience</button>
+              <label for="ambientVolume">Volume</label>
+              <input id="ambientVolume" type="range" min="0" max="100" value="35" />
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="panel session-panel">
+        <div class="panel-head">
+          <h2>Session</h2>
+          <span class="panel-tag">Live</span>
+        </div>
+
+        <div class="timer-container" id="timerContainer" style="display: none;">
+          <div class="breathing-visual" id="breathingVisual">
+            <div class="pulse-ring" id="pulseRing"></div>
+            <div class="breathing-circle" id="breathingCircle"></div>
+          </div>
+          <div class="timer-display">
+            <span id="timerMinutes">5</span>:<span id="timerSeconds">00</span>
+          </div>
+          <p class="timer-label" id="timerLabel">Take your time...</p>
+          <div class="button-group">
+            <button id="startBtn" class="btn-start">Start</button>
+            <button id="pauseBtn" class="btn-pause" style="display: none;">Pause</button>
+            <button id="resumeBtn" class="btn-resume" style="display: none;">Resume</button>
+            <button id="stopBtn" class="btn-stop" style="display: none;">End</button>
+          </div>
+        </div>
+
+        <details class="compact-details">
+          <summary>Guidance & mindset</summary>
+          <div class="details-body">
+            <ol id="steps" class="steps"></ol>
+            <p id="tip" class="tip"></p>
+          </div>
+        </details>
+      </section>
+
+      <section class="panel progress-panel">
+        <div class="panel-head">
+          <h2>Progress & Focus</h2>
+          <span class="panel-tag">Weekly</span>
+        </div>
+
+        <ul class="insight-list">
+          <li>
+            <span>Best session time</span>
+            <strong id="insightBestTime">Not enough data yet</strong>
+          </li>
+          <li>
+            <span>Stress trend</span>
+            <strong id="insightStressTrend">Complete a few check-ins to see patterns</strong>
+          </li>
+          <li>
+            <span>Recovery plan</span>
+            <strong id="insightRecovery">Start with a short 2-minute session today</strong>
+          </li>
+        </ul>
+        <p id="insightAction" class="tip insight-action">
+          Next best action: choose a mood check-in and run one guided session.
+        </p>
+
+        <details class="compact-details">
+          <summary>Focus mode settings</summary>
+          <div class="details-body">
+            <label class="checkbox-row" for="flowModeEnabled">
+              <input id="flowModeEnabled" type="checkbox" />
+              Enable mindful nudges while browsing
+            </label>
+            <label class="checkbox-row" for="gentleBlockerEnabled">
+              <input id="gentleBlockerEnabled" type="checkbox" />
+              Gentle blocker on distracting websites
+            </label>
+
+            <label for="nudgeFrequency">Nudge frequency</label>
+            <select id="nudgeFrequency">
+              <option value="15">Every 15 minutes</option>
+              <option value="20">Every 20 minutes</option>
+              <option value="30">Every 30 minutes</option>
+              <option value="45">Every 45 minutes</option>
+            </select>
+
+            <label for="distractionDomains">Distracting domains (comma separated)</label>
+            <input
+              id="distractionDomains"
+              type="text"
+              value="youtube.com, instagram.com, x.com, facebook.com, reddit.com"
+            />
+            <p class="helper-text" id="flowStatusText">
+              Flow mode is off. Enable it to get mindful nudges on active tabs.
+            </p>
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
