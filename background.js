@@ -1,8 +1,11 @@
 const FLOW_SETTINGS_KEY = "mm_flow_settings";
 const BLOCKER_COOLDOWNS_KEY = "mm_blocker_cooldowns";
+const BLOCKER_TIMING_STATE_KEY = "mm_blocker_timing_state";
 
 const BLOCKER_COOLDOWN_MS = 2 * 60 * 1000;
 const BLOCKER_COOLDOWN_TTL_MS = 24 * 60 * 60 * 1000;
+const BLOCKER_RANDOM_WINDOW_MIN_FACTOR = 0.7;
+const BLOCKER_RANDOM_WINDOW_MAX_FACTOR = 1.3;
 
 const DEFAULT_FLOW_SETTINGS = {
   enabled: false,
@@ -50,15 +53,32 @@ async function ensureFlowSettings() {
   return merged;
 }
 
+function getClampedNudgeMinutes(rawMinutes) {
+  return Math.max(5, Math.min(Number(rawMinutes) || 20, 120));
+}
+
+function getRandomIntInclusive(min, max) {
+  const roundedMin = Math.ceil(min);
+  const roundedMax = Math.floor(max);
+  return Math.floor(Math.random() * (roundedMax - roundedMin + 1)) + roundedMin;
+}
+
+function getRandomizedBlockerDelayMs(settings) {
+  const baseDelayMs = getClampedNudgeMinutes(settings.nudgeMinutes) * 60 * 1000;
+  const minDelayMs = Math.round(baseDelayMs * BLOCKER_RANDOM_WINDOW_MIN_FACTOR);
+  const maxDelayMs = Math.round(baseDelayMs * BLOCKER_RANDOM_WINDOW_MAX_FACTOR);
+  return getRandomIntInclusive(minDelayMs, maxDelayMs);
+}
+
 async function configureNudgeAlarm() {
   const settings = await ensureFlowSettings();
   await chrome.alarms.clear(NUDGE_ALARM_NAME);
 
   if (!settings.enabled) {
+    await setSessionStorage({ [BLOCKER_TIMING_STATE_KEY]: { nextEligibleAt: 0 } });
     return;
   }
-
-  const periodInMinutes = Math.max(5, Math.min(Number(settings.nudgeMinutes) || 20, 120));
+  const periodInMinutes = getClampedNudgeMinutes(settings.nudgeMinutes);
   chrome.alarms.create(NUDGE_ALARM_NAME, { periodInMinutes });
 }
 
@@ -85,21 +105,37 @@ function matchesDistractionDomain(url, settings) {
   });
 }
 
-async function canShowGentleBlocker(url) {
+async function canShowGentleBlocker(url, settings) {
   const hostname = getNormalizedHostname(url);
   if (!hostname) {
     return false;
   }
 
   const now = Date.now();
-  const stored = await getSessionStorage([BLOCKER_COOLDOWNS_KEY]);
+  const stored = await getSessionStorage([BLOCKER_COOLDOWNS_KEY, BLOCKER_TIMING_STATE_KEY]);
   const cooldowns = stored[BLOCKER_COOLDOWNS_KEY] || {};
+  const timingState = stored[BLOCKER_TIMING_STATE_KEY] || {};
+  let nextEligibleAt = Number(timingState.nextEligibleAt) || 0;
 
   Object.keys(cooldowns).forEach((key) => {
     if (now - cooldowns[key] > BLOCKER_COOLDOWN_TTL_MS) {
       delete cooldowns[key];
     }
   });
+
+  if (nextEligibleAt <= 0) {
+    nextEligibleAt = now + getRandomizedBlockerDelayMs(settings);
+    await setSessionStorage({
+      [BLOCKER_COOLDOWNS_KEY]: cooldowns,
+      [BLOCKER_TIMING_STATE_KEY]: { nextEligibleAt }
+    });
+    return false;
+  }
+
+  if (now < nextEligibleAt) {
+    await setSessionStorage({ [BLOCKER_COOLDOWNS_KEY]: cooldowns });
+    return false;
+  }
 
   const lastShown = cooldowns[hostname] || 0;
   if (now - lastShown < BLOCKER_COOLDOWN_MS) {
@@ -108,7 +144,11 @@ async function canShowGentleBlocker(url) {
   }
 
   cooldowns[hostname] = now;
-  await setSessionStorage({ [BLOCKER_COOLDOWNS_KEY]: cooldowns });
+  nextEligibleAt = now + getRandomizedBlockerDelayMs(settings);
+  await setSessionStorage({
+    [BLOCKER_COOLDOWNS_KEY]: cooldowns,
+    [BLOCKER_TIMING_STATE_KEY]: { nextEligibleAt }
+  });
   return true;
 }
 
@@ -460,7 +500,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
     return;
   }
 
-  const shouldShow = await canShowGentleBlocker(tab.url);
+  const shouldShow = await canShowGentleBlocker(tab.url, settings);
   if (!shouldShow) {
     return;
   }
